@@ -221,3 +221,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 .env
+
+# Mac + Claude files
+.DS_Store
+Claude outputs/
