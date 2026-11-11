@@ -14,13 +14,13 @@ Limitation: stat-based clustering underrates utility-heavy heroes
 (e.g. Rocket Raccoon, Storm) whose value comes from ability kit
 impact not captured in raw stats.
 
-Output: hero_tiers.csv
+Output: data/hero_tiers.csv
 """
 
 import pandas as pd
 from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler
-
+from sklearn.metrics import silhouette_score
 
 def normalize_by_role(data):
     """Normalize key stats within each role to enable fair cross-hero comparison."""
@@ -55,9 +55,20 @@ def assign_tiers(data):
     return data
 
 
+def get_silhouette_score(data, feature_cols):
+    """Calculate silhouette score for the clustering."""
+    X = data[feature_cols]
+    scaler = StandardScaler()
+    X_scaled = scaler.fit_transform(X)
+    model = KMeans(n_clusters=5, random_state=42, n_init=10)
+    labels = model.fit_predict(X_scaled)
+    score = silhouette_score(X_scaled, labels)
+    return score
+
+
 if __name__ == "__main__":
-    data = pd.read_csv("features.csv")
-    heroes_meta = pd.read_csv("raw_heros.csv")[['name', 'role', 'imageUrl']]
+    data = pd.read_csv("data/features.csv")
+    heroes_meta = pd.read_csv("data/raw_heros.csv")[['name', 'role', 'imageUrl']]
     data = data.merge(heroes_meta, left_on='hero_name', right_on='name').drop(columns=['name'])
 
     data = normalize_by_role(data)
@@ -66,6 +77,9 @@ if __name__ == "__main__":
     data = cluster_heroes(data, feature_cols)
     data = assign_tiers(data)
 
+    score = get_silhouette_score(data, feature_cols)
+
     print(data[['hero_name', 'tier', 'winrate']].sort_values('tier'))
-    data.to_csv("hero_tiers.csv", index=False)
+    print(f"Silhouette Score: {score:.3f}")
+    data.to_csv("data/hero_tiers.csv", index=False)
     print(f"\nsaved {len(data)} heroes to hero_tiers.csv")

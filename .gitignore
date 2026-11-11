@@ -5,6 +5,8 @@ __pycache__/
 
 #CSV
 *.csv
+# keep the data snapshot (the API is offline)
+!data/*.csv
 # C extensions
 *.so
 

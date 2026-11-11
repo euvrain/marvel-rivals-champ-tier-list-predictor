@@ -13,7 +13,7 @@ Features engineered:
 play_time is parsed from "Xh Ym Zs" format. Seconds >= 31 are rounded
 up to the next minute to approximate total minutes played.
 
-Output: features.csv
+Output: data/features.csv
 """
 
 import pandas as pd
@@ -55,7 +55,7 @@ def engineer_features(data):
 
 
 if __name__ == "__main__":
-    data = pd.read_csv("raw_hero_stats.csv")
+    data = pd.read_csv("data/raw_hero_stats.csv")
     data = engineer_features(data)
 
     feature_cols = [
@@ -65,5 +65,5 @@ if __name__ == "__main__":
         'hit_rate'
     ]
 
-    data[feature_cols].to_csv("features.csv", index=False)
+    data[feature_cols].to_csv("data/features.csv", index=False)
     print(f"saved {len(data)} heroes to features.csv")
